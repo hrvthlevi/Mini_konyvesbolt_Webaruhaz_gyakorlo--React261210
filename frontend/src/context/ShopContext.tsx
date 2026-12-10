@@ -2,24 +2,29 @@ import React, { createContext, useContext, useState } from "react";
 
 type ShopContextType = {
   favorites: number[];
+  cart: number[];
   addFavorite: (id: number) => void;
+  addToCart: (id: number) => void;
 };
 
 const ShopContext = createContext<ShopContextType | null>(null);
 
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [favorites, setFavorites] = useState<number[]>([]);
+  const [cart, setCart] = useState<number[]>([]);
+
+  const addToCart = (id: number) => {
+    setCart((prev) => [...prev, id]);
+  };
 
   const addFavorite = (id: number) => {
     setFavorites((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
   return (
-    <ShopContext.Provider value={{ favorites, addFavorite }}>
+    <ShopContext.Provider value={{ favorites, cart, addToCart, addFavorite }}>
       {children}
     </ShopContext.Provider>
   );
