@@ -8,17 +8,21 @@ type ShopContextType = {
 const ShopContext = createContext<ShopContextType | null>(null);
 
 export function ShopProvider({ children }: { children: React.ReactNode }) {
-  const [favorites, setFavorite] = useState<number[]>([]);
+  const [favorites, setFavorites] = useState<number[]>([]);
+
   const addFavorite = (id: number) => {
-    setFavorite((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-    return (
-      <ShopContext.Provider value={{ favorites, addFavorite }}>
-        {children}
-      </ShopContext.Provider>
+    setFavorites((prev) =>
+      prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
     );
   };
+
+  return (
+    <ShopContext.Provider value={{ favorites, addFavorite }}>
+      {children}
+    </ShopContext.Provider>
+  );
 }
 
 export function useShop() {
