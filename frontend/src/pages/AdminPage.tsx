@@ -7,17 +7,25 @@ import {
   updateBook,
   deleteBook,
 } from "../services/bookService";
+import { createCategory } from "../services/categoryService";
 import { useShop } from "../context/ShopContext";
 import Navbar from "../components/Navbar";
 
 function AdminPage() {
-  const { books, refreshBooks } = useShop();
+  const {
+    books,
+    categories,
+    refreshBooks,
+    refreshCategories,
+  } = useShop();
 
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [price, setPrice] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
+
+  const [categoryName, setCategoryName] = useState("");
 
   const handleEdit = (book: Book) => {
     setEditingId(book.id);
@@ -40,10 +48,8 @@ function AdminPage() {
     try {
       if (editingId !== null) {
         await updateBook(editingId, bookData);
-        console.log("A könyv sikeresen módosult!");
       } else {
         await createBook(bookData);
-        console.log("A könyv sikeresen létrejött!");
       }
 
       await refreshBooks();
@@ -58,9 +64,7 @@ function AdminPage() {
       "Biztosan törölni szeretnéd ezt a könyvet?"
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
     try {
       await deleteBook(id);
@@ -69,8 +73,6 @@ function AdminPage() {
       if (editingId === id) {
         handleCancelEdit();
       }
-
-      console.log("A könyv sikeresen törölve!");
     } catch (error) {
       console.error("Hiba a könyv törlésekor:", error);
     }
@@ -84,11 +86,47 @@ function AdminPage() {
     setCategoryId("");
   };
 
+  const handleCreateCategory = async (e: FormEvent) => {
+    e.preventDefault();
+
+    try {
+      await createCategory(categoryName);
+      await refreshCategories();
+      setCategoryName("");
+    } catch (error) {
+      console.error("Hiba a kategória létrehozásakor:", error);
+    }
+  };
+
   return (
     <>
       <Navbar />
 
       <h1>Admin</h1>
+
+      <h2>Új kategória hozzáadása</h2>
+
+      <form onSubmit={handleCreateCategory}>
+        <input
+          type="text"
+          placeholder="Kategória neve"
+          value={categoryName}
+          onChange={(e) => setCategoryName(e.target.value)}
+          required
+        />
+
+        <button type="submit">Kategória hozzáadása</button>
+      </form>
+
+      <h2>Meglévő kategóriák</h2>
+
+      {categories.map((category) => (
+        <div key={category.id}>
+          <p>
+            {category.name} (ID: {category.id})
+          </p>
+        </div>
+      ))}
 
       <h2>
         {editingId !== null
@@ -122,14 +160,19 @@ function AdminPage() {
           min="1"
         />
 
-        <input
-          type="number"
-          placeholder="Kategória ID"
+        <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
           required
-          min="1"
-        />
+        >
+          <option value="">Válassz kategóriát</option>
+
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </select>
 
         <button type="submit">
           {editingId !== null
