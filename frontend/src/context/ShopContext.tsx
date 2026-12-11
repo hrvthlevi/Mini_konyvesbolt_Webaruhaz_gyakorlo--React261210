@@ -1,6 +1,9 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import type { Book } from "../types/Book";
+import { getBooks } from "../services/bookService";
 
 type ShopContextType = {
+  books: Book[];
   favorites: number[];
   cart: number[];
   addFavorite: (id: number) => void;
@@ -12,6 +15,17 @@ const ShopContext = createContext<ShopContextType | null>(null);
 export function ShopProvider({ children }: { children: React.ReactNode }) {
   const [favorites, setFavorites] = useState<number[]>([]);
   const [cart, setCart] = useState<number[]>([]);
+  const [books, setBooks] = useState<Book[]>([]);
+
+  useEffect(() => {
+    getBooks()
+      .then((data) => {
+        setBooks(data);
+      })
+      .catch((error) => {
+        console.error("Hiba a könyvek betöltésekor:", error);
+      });
+  }, []);
 
   const addToCart = (id: number) => {
     setCart((prev) => [...prev, id]);
@@ -24,7 +38,7 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ShopContext.Provider value={{ favorites, cart, addToCart, addFavorite }}>
+    <ShopContext.Provider value={{ books, favorites, cart, addToCart, addFavorite }}>
       {children}
     </ShopContext.Provider>
   );
