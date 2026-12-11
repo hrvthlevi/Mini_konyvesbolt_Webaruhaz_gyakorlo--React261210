@@ -6,8 +6,12 @@ type Query {
 type Mutation {
     createBook(input: BookInput! @spread): Book! @create
     createCategory(input: CategoryInput! @spread): Category! @create
+
     updateBook(id: ID! @eq, input: BookInput! @spread): Book! @update
     deleteBook(id: ID! @eq): Book! @delete
+
+    updateCategory(id: ID! @eq, input: CategoryInput! @spread): Category! @update
+    deleteCategory(id: ID! @eq): Category! @delete
 }
 
 type Book {
