@@ -116,3 +116,40 @@ export async function updateBook(
 
   return json.data.updateBook;
 }
+export async function deleteBook(id: number): Promise<Book> {
+  const mutation = `
+    mutation DeleteBook($id: ID!) {
+      deleteBook(id: $id) {
+        id
+        title
+        author
+        price
+        category_id
+      }
+    }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      query: mutation,
+      variables: { id },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Nem sikerült törölni a könyvet.");
+  }
+
+  const json = await response.json();
+
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
+
+  return json.data.deleteBook;
+}

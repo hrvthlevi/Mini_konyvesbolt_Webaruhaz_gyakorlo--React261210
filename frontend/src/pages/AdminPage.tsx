@@ -2,7 +2,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Book } from "../types/Book";
-import { createBook, updateBook } from "../services/bookService";
+import {
+  createBook,
+  updateBook,
+  deleteBook,
+} from "../services/bookService";
 import { useShop } from "../context/ShopContext";
 import Navbar from "../components/Navbar";
 
@@ -43,14 +47,32 @@ function AdminPage() {
       }
 
       await refreshBooks();
-
-      setTitle("");
-      setAuthor("");
-      setPrice("");
-      setCategoryId("");
-      setEditingId(null);
+      handleCancelEdit();
     } catch (error) {
       console.error("Hiba a könyv mentésekor:", error);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    const confirmed = window.confirm(
+      "Biztosan törölni szeretnéd ezt a könyvet?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteBook(id);
+      await refreshBooks();
+
+      if (editingId === id) {
+        handleCancelEdit();
+      }
+
+      console.log("A könyv sikeresen törölve!");
+    } catch (error) {
+      console.error("Hiba a könyv törlésekor:", error);
     }
   };
 
@@ -133,6 +155,10 @@ function AdminPage() {
 
           <button onClick={() => handleEdit(book)}>
             Módosítás
+          </button>
+
+          <button onClick={() => handleDelete(book.id)}>
+            Törlés
           </button>
         </div>
       ))}
