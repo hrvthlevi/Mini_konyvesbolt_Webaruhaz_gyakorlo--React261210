@@ -8,6 +8,7 @@ type ShopContextType = {
   cart: number[];
   addFavorite: (id: number) => void;
   addToCart: (id: number) => void;
+  refreshBooks: () => Promise<void>;
 };
 
 const ShopContext = createContext<ShopContextType | null>(null);
@@ -26,7 +27,14 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
         console.error("Hiba a könyvek betöltésekor:", error);
       });
   }, []);
-
+  const refreshBooks = async () => {
+    try {
+      const data = await getBooks();
+      setBooks(data);
+    } catch (error) {
+      console.error("Hiba a könyvek frissítésekor:", error);
+    }
+  };
   const addToCart = (id: number) => {
     setCart((prev) => [...prev, id]);
   };
@@ -38,7 +46,9 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ShopContext.Provider value={{ books, favorites, cart, addToCart, addFavorite }}>
+    <ShopContext.Provider
+      value={{ books, favorites, cart, addToCart, addFavorite, refreshBooks }}
+    >
       {children}
     </ShopContext.Provider>
   );
