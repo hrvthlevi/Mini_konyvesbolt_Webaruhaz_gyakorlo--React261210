@@ -5,6 +5,9 @@ type Query {
 
 type Mutation {
     createBook(input: BookInput! @spread): Book! @create
+    createCategory(input: CategoryInput! @spread): Category! @create
+    updateBook(id: ID! @eq, input: BookInput! @spread): Book! @update
+    deleteBook(id: ID! @eq): Book! @delete
 }
 
 type Book {
@@ -27,4 +30,8 @@ input BookInput {
     author: String!
     price: Float!
     category_id: Int!
+}
+
+input CategoryInput {
+    name: String!
 }
