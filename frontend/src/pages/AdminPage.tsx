@@ -1,7 +1,8 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { createBook } from "../services/bookService";
+import type { Book } from "../types/Book";
+import { createBook, updateBook } from "../services/bookService";
 import { useShop } from "../context/ShopContext";
 import Navbar from "../components/Navbar";
 
@@ -12,11 +13,20 @@ function AdminPage() {
   const [author, setAuthor] = useState("");
   const [price, setPrice] = useState("");
   const [categoryId, setCategoryId] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
+
+  const handleEdit = (book: Book) => {
+    setEditingId(book.id);
+    setTitle(book.title);
+    setAuthor(book.author);
+    setPrice(String(book.price));
+    setCategoryId(String(book.category_id));
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    const newBook = {
+    const bookData = {
       title,
       author,
       price: Number(price),
@@ -24,18 +34,32 @@ function AdminPage() {
     };
 
     try {
-      await createBook(newBook);
+      if (editingId !== null) {
+        await updateBook(editingId, bookData);
+        console.log("A könyv sikeresen módosult!");
+      } else {
+        await createBook(bookData);
+        console.log("A könyv sikeresen létrejött!");
+      }
+
       await refreshBooks();
 
       setTitle("");
       setAuthor("");
       setPrice("");
       setCategoryId("");
-
-      console.log("A könyv sikeresen létrejött!");
+      setEditingId(null);
     } catch (error) {
-      console.error("Hiba a könyv létrehozásakor:", error);
+      console.error("Hiba a könyv mentésekor:", error);
     }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setTitle("");
+    setAuthor("");
+    setPrice("");
+    setCategoryId("");
   };
 
   return (
@@ -44,7 +68,11 @@ function AdminPage() {
 
       <h1>Admin</h1>
 
-      <h2>Új könyv hozzáadása</h2>
+      <h2>
+        {editingId !== null
+          ? "Könyv módosítása"
+          : "Új könyv hozzáadása"}
+      </h2>
 
       <form onSubmit={handleSubmit}>
         <input
@@ -81,7 +109,17 @@ function AdminPage() {
           min="1"
         />
 
-        <button type="submit">Könyv hozzáadása</button>
+        <button type="submit">
+          {editingId !== null
+            ? "Módosítás mentése"
+            : "Könyv hozzáadása"}
+        </button>
+
+        {editingId !== null && (
+          <button type="button" onClick={handleCancelEdit}>
+            Mégse
+          </button>
+        )}
       </form>
 
       <h2>Meglévő könyvek</h2>
@@ -91,6 +129,11 @@ function AdminPage() {
           <h3>{book.title}</h3>
           <p>{book.author}</p>
           <p>{book.price} Ft</p>
+          <p>Kategória ID: {book.category_id}</p>
+
+          <button onClick={() => handleEdit(book)}>
+            Módosítás
+          </button>
         </div>
       ))}
     </>

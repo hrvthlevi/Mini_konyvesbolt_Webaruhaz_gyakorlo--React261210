@@ -73,3 +73,46 @@ export async function createBook(book: Omit<Book, "id">): Promise<Book> {
 
   return json.data.createBook;
 }
+export async function updateBook(
+  id: number,
+  book: Omit<Book, "id">,
+): Promise<Book> {
+  const mutation = `
+    mutation UpdateBook($id: ID!, $input: BookInput!) {
+      updateBook(id: $id, input: $input) {
+        id
+        title
+        author
+        price
+        category_id
+      }
+    }
+  `;
+
+  const response = await fetch(GRAPHQL_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({
+      query: mutation,
+      variables: {
+        id,
+        input: book,
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error("Nem sikerült módosítani a könyvet.");
+  }
+
+  const json = await response.json();
+
+  if (json.errors?.length) {
+    throw new Error(json.errors[0].message);
+  }
+
+  return json.data.updateBook;
+}
